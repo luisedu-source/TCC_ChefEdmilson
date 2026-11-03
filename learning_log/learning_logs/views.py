@@ -23,6 +23,7 @@ def politica_privacidade(request):
     return render(request, 'learning_logs/politica_privacidade.html')
 
 
+@login_required
 def orcamento(request):
     """Página de orçamento"""
     return render(request, 'learning_logs/orcamento.html')
@@ -33,6 +34,7 @@ def cadastro(request):
     return render(request, 'learning_logs/cadastro.html')
 
 
+@login_required
 @require_http_methods(["POST"])
 def orcamento_submit(request):
     """Recebe dados do formulário de orçamento via AJAX"""
@@ -51,8 +53,7 @@ def orcamento_submit(request):
         )
 
     orcamento = form.save(commit=False)
-    if request.user.is_authenticated:
-        orcamento.user = request.user
+    orcamento.user = request.user
     orcamento.save()
     return JsonResponse(
         {'success': True, 'message': 'Orçamento enviado com sucesso!'},

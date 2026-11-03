@@ -18,6 +18,31 @@ class OrcamentoApiTests(TestCase):
         )
         self.submit_url = reverse('learning_logs:orcamento_submit')
 
+    def test_orcamento_page_requires_authentication(self):
+        response = self.client.get(reverse('learning_logs:orcamento'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response.url)
+        self.assertIn('next=', response.url)
+
+    def test_login_page_explains_authentication_is_required_for_orcamento(self):
+        redirect_response = self.client.get(reverse('learning_logs:orcamento'))
+        response = self.client.get(redirect_response.url)
+
+        self.assertContains(response, 'Você precisa estar logado para criar um orçamento.')
+
+    def test_submit_redirects_anonymous_user_to_login_without_saving(self):
+        response = self.client.post(
+            self.submit_url,
+            data=json.dumps(self.valid_payload()),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response.url)
+        self.assertIn('next=', response.url)
+        self.assertEqual(Orcamento.objects.count(), 0)
+
     def valid_payload(self):
         return {
             'nome': 'Cliente Teste',
@@ -76,6 +101,7 @@ class OrcamentoApiTests(TestCase):
         self.assertEqual(orcamento.restricoes, 'vegetariano')
 
     def test_submit_formats_landline_phone(self):
+        self.client.force_login(self.user)
         payload = self.valid_payload()
         payload['telefone'] = '1532321234'
         response = self.client.post(
@@ -88,6 +114,7 @@ class OrcamentoApiTests(TestCase):
         self.assertEqual(Orcamento.objects.get().telefone, '(15) 3232-1234')
 
     def test_submit_rejects_invalid_payloads_without_saving(self):
+        self.client.force_login(self.user)
         payloads = [
             b'{invalid json',
             json.dumps(['not', 'an', 'object']),

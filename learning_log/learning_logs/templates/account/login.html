@@ -13,6 +13,13 @@
       </div>
 
       <div class="login-box">
+        {% url 'learning_logs:orcamento' as orcamento_url %}
+        {% url 'learning_logs:orcamento_submit' as orcamento_submit_url %}
+        {% if request.GET.next == orcamento_url or request.GET.next == orcamento_submit_url %}
+          <div role="alert" style="background-color: #fff3cd; color: #856404; padding: 12px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #ffeeba;">
+            Você precisa estar logado para criar um orçamento. Entre com sua conta para continuar.
+          </div>
+        {% endif %}
         <form method="post" action="{% url 'account_login' %}" class="login-form">
           {% csrf_token %}
           {% if form.non_field_errors %}
